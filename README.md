@@ -6,7 +6,7 @@ The MediaTools website as a phone app, in Arabic (right-to-left) and English, li
 
 Every push to `main` is checked, built and published by GitHub ([the workflow](.github/workflows/android.yml)). The newest APK is always at [Releases → latest](https://github.com/melsayedahmed/mediatools-flutter/releases/latest), open to everyone.
 
-Take `MediaTools.apk`. `MediaTools-old-phones.apk` is for the few 32-bit phones that refuse the first one.
+Take `MediaTools.apk` ([direct link](https://github.com/melsayedahmed/mediatools-flutter/releases/latest/download/MediaTools.apk)). It is on the page of each run under Actions too. `MediaTools-old-phones.apk` is for the few 32-bit phones that refuse the first one.
 
 ## What runs where
 
@@ -39,7 +39,7 @@ flutter build apk --release --split-per-abi --obfuscate --split-debug-info=symbo
 flutter build appbundle --release --obfuscate --split-debug-info=symbols
 ```
 
-Keep the `symbols` folder of every version you publish: crash reports can't be read without it. GitHub keeps those of its builds for 90 days, under the run's artifacts.
+Keep the `symbols` folder of every version you publish: crash reports can't be read without it. GitHub keeps those of its builds for 90 days, under the run's artifacts, as `developers-only-crash-symbols`.
 
 **Signing.** Without a key, release builds are signed with Android's debug key: fine for trying, refused by stores. Make a key once, keep it and its passwords somewhere safe outside the repository, and describe it in `android/key.properties`:
 

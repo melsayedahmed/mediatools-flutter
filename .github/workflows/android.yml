@@ -81,10 +81,24 @@ jobs:
         if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"
 
+      - name: Name the APKs
+        working-directory: build/app/outputs/flutter-apk
+        run: |
+          mv app-arm64-v8a-release.apk MediaTools.apk
+          mv app-armeabi-v7a-release.apk MediaTools-old-phones.apk
+
+      # On the run's own page too, as a plain APK instead of a ZIP.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/app/outputs/flutter-apk/MediaTools.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
       # Turns the unreadable lines of a crash report back into code.
       - uses: actions/upload-artifact@v7
         with:
-          name: symbols-${{ github.run_number }}
+          name: developers-only-crash-symbols-${{ github.run_number }}
           path: symbols
           retention-days: 90
 
@@ -93,8 +107,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd build/app/outputs/flutter-apk
-          mv app-arm64-v8a-release.apk MediaTools.apk
-          mv app-armeabi-v7a-release.apk MediaTools-old-phones.apk
           version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' "$GITHUB_WORKSPACE/pubspec.yaml")
           {
             echo "- **MediaTools.apk**: almost every phone ($(du -h --apparent-size MediaTools.apk | cut -f1))"
@@ -105,3 +117,9 @@ jobs:
           gh release create "v$version-$GITHUB_RUN_NUMBER" MediaTools.apk MediaTools-old-phones.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "MediaTools $version ($GITHUB_RUN_NUMBER)" --notes-file notes.md
+          files="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$version-$GITHUB_RUN_NUMBER"
+          {
+            echo "## [Download MediaTools.apk]($files/MediaTools.apk)"
+            echo
+            echo "If it won't install on an old phone: [MediaTools-old-phones.apk]($files/MediaTools-old-phones.apk)"
+          } >> "$GITHUB_STEP_SUMMARY"
