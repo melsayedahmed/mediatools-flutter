@@ -1,0 +1,31 @@
+# Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+*.iml
+.idea/
+
+# Android
+android/.gradle/
+android/local.properties
+android/captures/
+android/app/.cxx/
+**/gradle-wrapper.jar
+**/GeneratedPluginRegistrant.java
+
+# Signing keys never belong here
+android/key.properties
+*.jks
+*.keystore
+
+# Debug symbols of released builds
+symbols/
+
+# Test clips and results (tool/device_check.py)
+.check/
+
+# Crash reports of the build itself
+hs_err_pid*.log
+replay_pid*.log

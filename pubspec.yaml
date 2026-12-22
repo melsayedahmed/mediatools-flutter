@@ -1,0 +1,38 @@
+name: mediatools
+description: "MediaTools: fast on-device media editor, converter and downloader."
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+# Kept to the framework on purpose: every plugin adds size and start-up time.
+# Files, playback, processing and sharing use Android's own APIs (android/app/src/main/kotlin).
+dependencies:
+  cupertino_ui: ^1.1.8
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Only the few symbols Material's own parts draw; the rest is left out of the build.
+  uses-material-design: true
+  assets:
+    - assets/registry.json
+    - assets/i18n/
+    - assets/licenses/
+  fonts:
+    - family: MT Sans
+      fonts:
+        - asset: assets/fonts/text-regular.ttf
+          weight: 400
+        - asset: assets/fonts/text-semibold.ttf
+          weight: 600
+    - family: Icons
+      fonts:
+        - asset: assets/fonts/icons.ttf
