@@ -1,10 +1,10 @@
 # MediaTools for Android
 
-The [MediaTools website](https://github.com/melsayedahmed/mediatools) as a phone app, in Arabic (right-to-left) and English, light and dark. Made to be fast and small: the work is done on the phone, by its own video chip.
+The MediaTools website as a phone app, in Arabic (right-to-left) and English, light and dark. Made to be fast and small: the work is done on the phone, by its own video chip.
 
 ## Download
 
-Every push to `main` is checked, built and published by GitHub ([the workflow](.github/workflows/android.yml)). The newest APK is always at [Releases → latest](https://github.com/melsayedahmed/mediatools-flutter/releases/latest); while the repository is private, only signed-in people with access to it can open that page.
+Every push to `main` is checked, built and published by GitHub ([the workflow](.github/workflows/android.yml)). The newest APK is always at [Releases → latest](https://github.com/melsayedahmed/mediatools-flutter/releases/latest), open to everyone.
 
 Take `MediaTools.apk`. `MediaTools-old-phones.apk` is for the few 32-bit phones that refuse the first one.
 
