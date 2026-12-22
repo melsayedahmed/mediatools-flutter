@@ -49,13 +49,16 @@ class _LinkPageState extends State<LinkPage> {
   late bool _playlist = playlistOf(widget.url) != null && Uri.parse(widget.url).path == '/playlist';
   Set<String> _chosen = {};
 
+  /// Whether the server has been asked about the link. Not at first when there is no server yet.
+  bool _asked = settings.server != null;
+
   Platform get _platform => Registry.platformOf(widget.url)!.platform;
   int get _most => Server.instance.config.value?['maxPlaylistItems'] as int? ?? 50;
 
   @override
   void initState() {
     super.initState();
-    if (settings.server != null) unawaited(_resolve());
+    if (_asked) unawaited(_resolve());
   }
 
   Future<void> _resolve() async {
@@ -173,8 +176,6 @@ class _LinkPageState extends State<LinkPage> {
     }
     return _playlist ? _listBody() : _linkBody();
   }
-
-  late bool _asked = settings.server != null;
 
   Widget _head(Json of, List<String> badges) {
     final picture = of['thumbnail'] as String?;
