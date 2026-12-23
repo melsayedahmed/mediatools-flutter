@@ -4,7 +4,7 @@
     "cancel": "Cancel", "ok": "Done", "delete": "Delete", "rename": "Rename", "retry": "Try again", "close": "Close", "save": "Save", "more": "More", "back": "Back", "copy": "Copy text", "copied": "Copied", "remove": "Remove", "moveUp": "Move up", "moveDown": "Move down", "play": "Play", "pause": "Pause"
   },
   "home": {
-    "linkTitle": "Download from a link", "linkHint": "Paste a YouTube, TikTok, Instagram or Facebook link", "paste": "Paste", "go": "Show qualities", "clear": "Clear",
+    "linkTitle": "Download from a link", "linkHint": "YouTube, TikTok, Instagram, Facebook", "paste": "Paste", "go": "Show qualities", "clear": "Clear",
     "toolsTitle": "Tools", "emptyPaste": "There is no copied link.", "sharedTitle": "What would you like to do with it?", "noTool": "No tool works with this kind of file."
   },
   "tool": {

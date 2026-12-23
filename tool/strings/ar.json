@@ -4,7 +4,7 @@
     "cancel": "إلغاء", "ok": "تم", "delete": "حذف", "rename": "تغيير الاسم", "retry": "إعادة المحاولة", "close": "إغلاق", "save": "حفظ", "more": "المزيد", "back": "رجوع", "copy": "نسخ النص", "copied": "تم النسخ", "remove": "إزالة", "moveUp": "تحريك لأعلى", "moveDown": "تحريك لأسفل", "play": "تشغيل", "pause": "إيقاف مؤقت"
   },
   "home": {
-    "linkTitle": "نزّل من رابط", "linkHint": "الصق رابط YouTube أو TikTok أو Instagram أو Facebook", "paste": "لصق", "go": "عرض الجودات", "clear": "مسح",
+    "linkTitle": "نزّل من رابط", "linkHint": "YouTube، TikTok، Instagram، Facebook", "paste": "لصق", "go": "عرض الجودات", "clear": "مسح",
     "toolsTitle": "الأدوات", "emptyPaste": "لا يوجد رابط منسوخ.", "sharedTitle": "ماذا تريد أن تفعل بالملف؟", "noTool": "لا توجد أداة لهذا النوع من الملفات."
   },
   "tool": {
