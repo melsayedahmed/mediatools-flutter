@@ -17,6 +17,8 @@ permissions:
 
 env:
   FLUTTER: 3.50.2
+  # The server the app starts with. People can choose another one in Settings.
+  SERVER: https://mediatools.213-199-62-206.sslip.io/api/v1
 
 jobs:
   apk:
@@ -75,6 +77,7 @@ jobs:
           flutter build apk --release --split-per-abi
           --target-platform android-arm64,android-arm
           --build-number "$GITHUB_RUN_NUMBER"
+          --dart-define=SERVER="$SERVER"
           --obfuscate --split-debug-info=symbols
 
       - name: Forget the key

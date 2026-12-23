@@ -17,7 +17,7 @@ Take `MediaTools.apk` ([direct link](https://github.com/melsayedahmed/mediatools
 | GIFs, thumbnails, media information | Writing MKV and AVI files (reading them works on the phone) |
 | WhatsApp stickers: moving, with sound, added straight to WhatsApp | |
 
-The server is the website's API. Its address is set in the app under Settings; nothing is uploaded unless one of those features is used. To try it with the website running on your computer:
+The server is the website's API. The builds on GitHub start with the address in `SERVER` at the top of [the workflow](.github/workflows/android.yml); your own builds start without one unless you add `--dart-define=SERVER=https://…/api/v1`. Anyone can choose another in the app under Settings. Nothing is uploaded unless one of those features is used. To try it with the website running on your computer:
 
 - **Phone on USB:** `adb reverse tcp:4000 tcp:4000`, then use `http://localhost:4000` as the address.
 - **Emulator:** `http://10.0.2.2:4000`.
