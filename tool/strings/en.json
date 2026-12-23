@@ -4,7 +4,7 @@
     "cancel": "Cancel", "ok": "Done", "delete": "Delete", "rename": "Rename", "retry": "Try again", "close": "Close", "save": "Save", "more": "More", "back": "Back", "copy": "Copy text", "copied": "Copied", "remove": "Remove", "moveUp": "Move up", "moveDown": "Move down", "play": "Play", "pause": "Pause"
   },
   "home": {
-    "linkTitle": "Download from a link", "linkHint": "Paste a TikTok, Instagram or Facebook link", "paste": "Paste", "go": "Show qualities", "clear": "Clear",
+    "linkTitle": "Download from a link", "linkHint": "Paste a YouTube, TikTok, Instagram or Facebook link", "paste": "Paste", "go": "Show qualities", "clear": "Clear",
     "toolsTitle": "Tools", "emptyPaste": "There is no copied link.", "sharedTitle": "What would you like to do with it?", "noTool": "No tool works with this kind of file."
   },
   "tool": {
@@ -20,7 +20,7 @@
     "opus": "OGG files are saved with the Opus codec.", "running": "{name}: {percent}%"
   },
   "server": {
-    "title": "Server", "needed": "This needs a server", "neededText": "Link downloads, AI tools and the MKV and AVI formats work through a MediaTools server. All other tools work on your phone, even offline.",
+    "title": "Server", "needed": "This needs a server", "neededText": "TikTok, Instagram and Facebook links, AI tools and the MKV and AVI formats work through a MediaTools server. YouTube links and all other tools work straight from your phone.",
     "set": "Add a server", "address": "Server address", "hint": "https://media.example.com", "test": "Save and test", "testing": "Connecting…", "ok": "Connected", "none": "Not set", "bad": "Nothing answered at this address.",
     "insecure": "Use https. Plain http is only allowed for a computer on your own network, such as http://192.168.1.10:4000.", "remove": "Remove the server", "aiOff": "This tool isn't turned on at the server."
   },
@@ -47,6 +47,7 @@
     "STICKER_KIND": { "title": "Kinds can't be mixed", "description": "WhatsApp wants every sticker in a pack to be still, or every one animated." },
     "STICKER_PACK_FULL": { "title": "The pack is full", "description": "A pack holds up to 30 stickers. Make a new one." },
     "NETWORK_ERROR": { "title": "Can't reach the server", "description": "Check your connection and that the server is running, then try again." },
+    "UNSUPPORTED_URL": { "title": "Link not supported", "description": "Only YouTube, TikTok, Instagram and Facebook links can be downloaded." },
     "STORAGE_FULL": { "title": "Not enough space", "description": "Free up some space on your phone, then try again." },
     "OPERATION_NOT_SUPPORTED": { "title": "Your phone can't do this", "description": "Try another quality or format." },
     "UNSUPPORTED_FORMAT": { "title": "Format not supported", "description": "Your phone can't read this file. Try a file in another format." }

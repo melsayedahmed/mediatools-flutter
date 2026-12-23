@@ -12,10 +12,11 @@ Take `MediaTools.apk` ([direct link](https://github.com/melsayedahmed/mediatools
 
 | On the phone, offline | On a MediaTools server |
 |---|---|
-| Video editor (trim, cut, join, crop, rotate, resize, speed, mute in one go), converter, compressor | Downloading from links (TikTok, Instagram, Facebook, YouTube and playlists) |
+| Video editor (trim, cut, join, crop, rotate, resize, speed, mute in one go), converter, compressor | Downloading from TikTok, Instagram and Facebook links |
 | Audio converter and extractor, noise reduction, volume | Video to text, automatic subtitles, subtitle translation |
 | GIFs, thumbnails, media information | Writing MKV and AVI files (reading them works on the phone) |
 | WhatsApp stickers: moving, with sound, added straight to WhatsApp | |
+| Public YouTube videos and playlists (needs the internet, not a server) | |
 
 The server is the website's API. The builds on GitHub start with the address in `SERVER` at the top of [the workflow](.github/workflows/android.yml); your own builds start without one unless you add `--dart-define=SERVER=https://…/api/v1`. Anyone can choose another in the app under Settings. Nothing is uploaded unless one of those features is used. To try it with the website running on your computer:
 
@@ -74,6 +75,8 @@ npx tsx ../mediatools-flutter/tool/sync.ts
 ```
 
 Texts only the app has are in `tool/strings`.
+
+**YouTube** is asked by the phone itself (`lib/data/youtube.dart`), because it turns down most servers. Only public videos: no account, no cookies, and when YouTube refuses, the app says so. YouTube changes now and then; if every video stops working, compare the client names and versions in that file with yt-dlp's.
 
 **OGG** files are written with Opus here; the website uses Vorbis.
 

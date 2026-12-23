@@ -25,11 +25,11 @@ void main() {
     server.listen((request) async {
       final answer = switch (request.uri.path) {
         '/v1/config' => {
-            'platforms': {'youtube': {'enabled': true}},
+            'platforms': {'tiktok': {'enabled': true}},
             'maxLinkDownloadBytes': 1000,
           },
         '/v1/links/resolve' => {
-            'platform': 'youtube', 'contentType': 'video', 'title': 'A clip', 'author': null, 'thumbnail': null, 'duration': 5,
+            'platform': 'tiktok', 'contentType': 'video', 'title': 'A clip', 'author': null, 'thumbnail': null, 'duration': 5,
             'items': [
               {
                 'index': 0, 'kind': 'video',
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       theme: themeOf(Brightness.light),
       localizationsDelegates: localeDelegates,
-      home: const LinkPage('https://www.youtube.com/watch?v=aqz-KE-bpKQ'),
+      home: const LinkPage('https://www.tiktok.com/@someone/video/7300000000000000000'),
     ));
     await tester.enterText(find.byType(TextField), 'http://127.0.0.1:${server.port}');
     await tester.tap(find.text(t('server.test')));

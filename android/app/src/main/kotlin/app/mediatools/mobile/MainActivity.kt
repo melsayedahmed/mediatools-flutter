@@ -115,6 +115,24 @@ class MainActivity : FlutterActivity() {
                     networkJob(id) { job -> mapOf("files" to listOf(Net.download(applicationContext, url, name.substringBeforeLast('.'), name.substringAfterLast('.', "bin").lowercase(), job))) }
                 }
             }
+            "grab" -> transfer(result) {
+                fun piece(key: String) = call.argument<Map<String, Any?>>(key)?.let { Net.Piece(it["url"] as String, (it["size"] as Number).toLong()) }
+                val id = text("id")
+                val (video, audio) = piece("video") to piece("audio")
+                val name = text("name")
+                val format = text("format")
+                val agent = text("agent")
+                io.execute {
+                    val dir = java.io.File(cacheDir, "work/$id")
+                    networkJob(id) { job ->
+                        try {
+                            mapOf("files" to listOf(Net.grab(applicationContext, video, audio, name, format, agent, dir, job)))
+                        } finally {
+                            dir.deleteRecursively()
+                        }
+                    }
+                }
+            }
             "cancel" -> {
                 engine.cancel(text("id"))
                 transfers[text("id")]?.cancelled = true

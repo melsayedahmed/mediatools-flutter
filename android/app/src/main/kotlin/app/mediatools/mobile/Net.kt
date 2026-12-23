@@ -2,6 +2,10 @@ package app.mediatools.mobile
 
 import android.content.Context
 import android.net.Uri
+import android.os.StatFs
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
@@ -59,6 +63,87 @@ object Net {
         }
     }
 
+    /** One file on YouTube's side. */
+    class Piece(val url: String, val size: Long)
+
+    /**
+     * A video from YouTube, whose picture and sound come as two files, put together
+     * here as they are. Without a picture, the sound alone in the [format] asked for.
+     */
+    fun grab(context: Context, video: Piece?, audio: Piece?, name: String, format: String, agent: String, dir: File, job: Job): Map<String, Any?> {
+        val pieces = listOfNotNull(video, audio)
+        val total = pieces.sumOf { it.size }
+        // The pieces and the finished file are there at the same time for a moment.
+        if (StatFs(context.cacheDir.path).availableBytes < total * 2 + 50_000_000) throw Fail("STORAGE_FULL")
+        dir.mkdirs()
+        var before = 0L
+        val share = if (video != null || format == "m4a") 0.95f else 0.7f
+        fun bring(p: Piece, file: String): Uri = File(dir, file).also {
+            fetch(p, agent, it, job.part(share * before / total, share * (before + p.size) / total))
+            before += p.size
+        }.let(Uri::fromFile)
+
+        val picture = video?.let { bring(it, "picture") }
+        val sound = audio?.let { bring(it, "sound") }
+        val out = File(dir, "out")
+        val rest = job.part(share, 1f)
+        val asIs = picture != null || format == "m4a" && Source(context, sound!!).use { it.tracks[0].mime == "audio/mp4a-latm" }
+        if (asIs) Copy.run(context, listOfNotNull(picture?.let { Copy.Part(it, "video/") }, sound?.let { Copy.Part(it, "audio/") }), out, "mp4", job = rest)
+        else Audio.run(context, sound!!, AudioSpec(format), out, rest)
+        job.check()
+        return Gallery.save(context, out, name, format)
+    }
+
+    /** In parts, the way YouTube's own player asks. A dropped connection goes on from where it was. */
+    private fun fetch(piece: Piece, agent: String, to: File, job: Job) = FileOutputStream(to).use { file ->
+        val b = ByteArray(1 shl 17)
+        var done = 0L
+        var misses = 0
+        while (done < piece.size) {
+            job.check()
+            val before = done
+            try {
+                val c = URL(piece.url).also(::isYouTube).openConnection() as HttpURLConnection
+                c.connectTimeout = 15_000
+                c.readTimeout = 30_000
+                c.setRequestProperty("User-Agent", agent)
+                c.setRequestProperty("Range", "bytes=$done-${minOf(done + PART, piece.size) - 1}")
+                when (c.responseCode) {
+                    206 -> isYouTube(c.url)
+                    403, 410 -> throw Fail("DOWNLOAD_EXPIRED", "HTTP ${c.responseCode}")
+                    429 -> throw Fail("PLATFORM_RATE_LIMITED")
+                    else -> throw IOException("HTTP ${c.responseCode}")
+                }
+                c.inputStream.use { from ->
+                    while (true) {
+                        job.check()
+                        val n = from.read(b)
+                        if (n < 0) break
+                        file.write(b, 0, n)
+                        done += n
+                        job.progress(done.toFloat() / piece.size)
+                    }
+                }
+                if (done == before) throw IOException("empty answer")
+            } catch (e: IOException) {
+                if (Engine.isFull(e)) throw Fail("STORAGE_FULL", null, e)
+                misses = if (done > before) 1 else misses + 1
+                if (misses > 5) throw Fail("PLATFORM_UNREACHABLE", e.message, e)
+                repeat(misses * 10) {
+                    job.check()
+                    Thread.sleep(100)
+                }
+            }
+        }
+    }
+
+    /** The addresses come from an answer over the network, so they are not taken at their word. */
+    private fun isYouTube(url: URL) {
+        if (url.protocol != "https" || !url.host.endsWith(".googlevideo.com")) throw Fail("INVALID_URL", "not YouTube's")
+    }
+
+    private const val PART = 10L shl 20
+
     private fun pump(from: InputStream, to: OutputStream, size: Long, job: Job) {
         val b = ByteArray(1 shl 17)
         var done = 0L
@@ -85,7 +170,7 @@ object Net {
 
     private fun <T> guard(job: Job, work: () -> T): T = try {
         work()
-    } catch (e: java.io.IOException) {
+    } catch (e: IOException) {
         if (job.cancelled) throw Cancelled()
         throw if (Engine.isFull(e)) Fail("STORAGE_FULL", null, e) else Fail("NETWORK_ERROR", e.message, e)
     }

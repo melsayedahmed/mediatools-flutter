@@ -8,6 +8,7 @@ import '../core/native.dart';
 import 'media.dart';
 import 'server.dart';
 import 'tools.dart';
+import 'youtube.dart';
 
 enum Phase { uploading, queued, working, saving, done, failed, cancelled }
 
@@ -152,6 +153,33 @@ class Job extends ChangeNotifier {
     }
   }
 
+  /// Fetch a YouTube video, or only its [sound] in that format. [choose] picks the quality.
+  Future<Saved> _grab(Json link, Json? Function(Json link) choose, {String? sound, double from = 0, double to = 1}) async {
+    for (var again = false;; again = true) {
+      if (_stop) throw const _Stopped();
+      final f = choose(link);
+      if (f == null) throw AppError(sound == null ? 'NO_VIDEO_TRACK' : 'NO_AUDIO_TRACK');
+      final title = link['title'] as String? ?? 'YouTube';
+      try {
+        final e = await _native('grab', {
+          'name': sound == null ? '$title (${f['label']})' : title,
+          'format': sound ?? 'mp4',
+          'agent': link['agent'],
+          'video': sound == null ? f['video'] : null,
+          'audio': sound == 'm4a' ? f['aac'] ?? f['audio'] : f['audio'],
+        }, from: from, to: to);
+        return Saved((e['files']! as List).first as Map);
+      } on AppError catch (e) {
+        // The addresses of the files hold for a few hours and for one network only, so a refused
+        // one is looked up once more. YouTube also refuses some visitors' files while it tries
+        // out a new check (about one in five in December 2026): a second no is the answer.
+        if (e.code != 'DOWNLOAD_EXPIRED') rethrow;
+        if (again) throw const AppError('PLATFORM_UNREACHABLE');
+        link = await YouTube.video('https://youtu.be/${link['id']}');
+      }
+    }
+  }
+
   Future<void> _collect(Map<String, Object?> job) async {
     final wanted = ((job['result'] as Map?)?['files'] as List? ?? const []).cast<Map<String, Object?>>();
     _set(Phase.saving);
@@ -254,6 +282,55 @@ abstract final class Jobs {
       await line;
       if (trouble != null) throw trouble!;
       if (got.isEmpty) throw const AppError('PROCESSING_FAILED');
+    }));
+    return job;
+  }
+
+  /// The phone fetches YouTube videos itself (youtube.dart says why).
+  static Job youtube(Json link, Json format, {String? sound}) {
+    final job = Job(link['title'] as String? ?? 'YouTube');
+    unawaited(_run(job, network: true, () async {
+      Json? same(Json l) => YouTube.formats(l).where((f) => f['id'] == format['id']).firstOrNull ?? YouTube.within(l, format['height'] as int?);
+      job.files = [await job._grab(link, same, sound: sound)];
+    }));
+    return job;
+  }
+
+  /// One video after the other. One that can't be had doesn't stop the rest.
+  static Job youtubeList(String title, List<Json> entries, {int? height, String? sound}) {
+    final job = Job(title);
+    unawaited(_run(job, network: true, () async {
+      final items = [for (final e in entries) {'index': e['index'], 'title': e['title'], 'status': 'waiting'}];
+      final got = <Saved>[];
+      AppError? trouble;
+      for (final (i, e) in entries.indexed) {
+        final part = 1 / entries.length;
+        void tell(String status, [String? error]) {
+          items[i] = {...items[i], 'status': status, 'error': error};
+          job
+            ..playlist = {'items': items}
+            .._set(Phase.working, i * part);
+        }
+
+        // YouTube is refusing this connection, not one video: no more questions for now.
+        if (trouble?.code == 'PLATFORM_RATE_LIMITED') {
+          tell('failed', trouble!.code);
+          continue;
+        }
+        tell('active');
+        try {
+          final link = await YouTube.video('https://youtu.be/${e['id']}');
+          got.add(await job._grab(link, (l) => sound == null ? YouTube.within(l, height) : YouTube.formats(l).where((f) => f['kind'] == 'audio').firstOrNull, sound: sound, from: i * part, to: (i + 1) * part));
+          tell('done');
+          saved.value++;
+          job._got([...got]);
+        } on AppError catch (error) {
+          if (job._stop) throw const _Stopped();
+          if (error.code == 'STORAGE_FULL') rethrow;
+          tell('failed', (trouble = error).code);
+        }
+      }
+      if (got.isEmpty) throw trouble!;
     }));
     return job;
   }

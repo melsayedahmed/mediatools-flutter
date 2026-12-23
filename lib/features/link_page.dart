@@ -11,11 +11,10 @@ import '../core/theme.dart';
 import '../data/jobs.dart';
 import '../data/server.dart';
 import '../data/tools.dart';
+import '../data/youtube.dart';
 import '../widgets/job_view.dart';
 import '../widgets/ui.dart';
 import 'server_needed.dart';
-
-typedef Json = Map<String, Object?>;
 
 const _audio = ['mp3', 'm4a', 'wav', 'ogg', 'flac'];
 
@@ -49,11 +48,14 @@ class _LinkPageState extends State<LinkPage> {
   late bool _playlist = playlistOf(widget.url) != null && Uri.parse(widget.url).path == '/playlist';
   Set<String> _chosen = {};
 
-  /// Whether the server has been asked about the link. Not at first when there is no server yet.
-  bool _asked = settings.server != null;
+  /// The phone asks YouTube itself; the server asks the others.
+  late final bool _direct = _platform.id == 'youtube';
+
+  /// Whether the link has been looked up. Not at first when that takes a server and there is none yet.
+  late bool _asked = _direct || settings.server != null;
 
   Platform get _platform => Registry.platformOf(widget.url)!.platform;
-  int get _most => Server.instance.config.value?['maxPlaylistItems'] as int? ?? 50;
+  int get _most => _direct ? YouTube.mostAtOnce : Server.instance.config.value?['maxPlaylistItems'] as int? ?? 50;
 
   @override
   void initState() {
@@ -67,7 +69,9 @@ class _LinkPageState extends State<LinkPage> {
       _link = _list = null;
     });
     try {
-      final found = await Server.instance.post(_playlist ? '/links/playlist' : '/links/resolve', {'url': widget.url});
+      final found = _direct
+          ? await (_playlist ? YouTube.playlist(playlistOf(widget.url)!) : YouTube.video(widget.url))
+          : await Server.instance.post(_playlist ? '/links/playlist' : '/links/resolve', {'url': widget.url});
       if (!mounted) return;
       setState(() {
         if (_playlist) {
@@ -101,9 +105,9 @@ class _LinkPageState extends State<LinkPage> {
     return audio.isNotEmpty ? audio : [for (final f in pictures) if (f['hasAudio'] != false) f];
   }
 
-  /// The one tapped, or the best a phone's screen can show that the server will fetch.
+  /// The one tapped, or the best a phone's screen can show that can be fetched.
   Json? _chosenOf(List<Json> list) {
-    final most = Server.instance.config.value?['maxLinkDownloadBytes'] as num? ?? double.infinity;
+    final most = _direct ? double.infinity : Server.instance.config.value?['maxLinkDownloadBytes'] as num? ?? double.infinity;
     bool fits(Json f) => (f['filesize'] as num? ?? 0) <= most;
     return list.where((f) => f['id'] == _format).firstOrNull ?? list.where((f) => fits(f) && (f['height'] as num? ?? 0) <= 1080).firstOrNull ?? list.where(fits).firstOrNull ?? list.firstOrNull;
   }
@@ -119,6 +123,7 @@ class _LinkPageState extends State<LinkPage> {
   void _download() {
     final list = _formats(_sound);
     final chosen = _chosenOf(list)!;
+    if (_direct) return _run(Jobs.youtube(_link!, chosen, sound: _sound && _hasSound ? _audioFormat : null));
     _run(Jobs.link(_link!['title'] as String? ?? _platform.name, {
       'url': widget.url,
       'itemIndex': _item,
@@ -127,12 +132,14 @@ class _LinkPageState extends State<LinkPage> {
     }));
   }
 
-  void _downloadList() => _run(Jobs.playlist(_list!['title'] as String? ?? t('playlist.untitledList'), {
-        'url': widget.url,
-        'videoIds': _chosen.toList(),
-        if (!_sound && _height.isNotEmpty) 'maxHeight': int.parse(_height),
-        if (_sound) 'audioFormat': _audioFormat,
-      }));
+  void _downloadList() {
+    final title = _list!['title'] as String? ?? t('playlist.untitledList');
+    final height = _sound || _height.isEmpty ? null : int.parse(_height);
+    final sound = _sound ? _audioFormat : null;
+    _run(_direct
+        ? Jobs.youtubeList(title, [for (final e in _entries) if (_chosen.contains(e['id'])) e], height: height, sound: sound)
+        : Jobs.playlist(title, {'url': widget.url, 'videoIds': _chosen.toList(), 'maxHeight': ?height, 'audioFormat': ?sound}));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -153,8 +160,10 @@ class _LinkPageState extends State<LinkPage> {
   }
 
   List<Widget> _body(Job? job) {
-    if (settings.server == null) return const [ServerNeeded()];
-    if (!Server.instance.isOn(_platform.id)) return [ErrorBox(const AppError('PLATFORM_DISABLED'))];
+    if (!_direct) {
+      if (settings.server == null) return const [ServerNeeded()];
+      if (!Server.instance.isOn(_platform.id)) return [ErrorBox(const AppError('PLATFORM_DISABLED'))];
+    }
     if (job != null) return [JobView(job, onRetry: () => setState(() => _job = null), onEdit: job.phase == Phase.done ? () => setState(() => _job = null) : null)];
     if (_error != null) {
       return [
@@ -191,7 +200,7 @@ class _LinkPageState extends State<LinkPage> {
                 aspectRatio: 16 / 9,
                 child: ColoredBox(
                   color: Colors.black,
-                  child: Image.network(Server.instance.fileUrl(picture), fit: BoxFit.contain, cacheWidth: 1080, excludeFromSemantics: true, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                  child: Image.network(_direct ? picture : Server.instance.fileUrl(picture), fit: BoxFit.contain, cacheWidth: 1080, excludeFromSemantics: true, errorBuilder: (_, _, _) => const SizedBox.shrink()),
                 ),
               ),
             ),
